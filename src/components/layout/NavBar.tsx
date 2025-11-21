@@ -31,7 +31,7 @@ export const Navbar = () => {
             <li key={l.to}>
               <Link
                 to={l.to}
-                className={`relative px-3 py-2 text-base font-semibold transition-all duration-300 ${
+                className={`relative px-3 py-2 text-base font-semibold transform transition-all duration-300 hover:scale-110 hover:shadow-lg ${
                   isActive(l.to)
                     ? "text-primary after:scale-x-100 after:origin-left"
                     : "text-foreground hover:text-primary after:scale-x-0 hover:after:scale-x-100 after:origin-right"
@@ -86,7 +86,7 @@ export const Navbar = () => {
               key={l.to}
               to={l.to}
               onClick={() => setOpen(false)}
-              className={`block py-3 text-base font-medium transition-colors ${
+              className={`block py-3 text-base font-medium transition-all duration-300 hover:scale-105 hover:shadow-md ${
                 isActive(l.to) ? "text-primary" : "text-foreground hover:text-primary"
               }`}
             >

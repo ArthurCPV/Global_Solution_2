@@ -22,7 +22,7 @@ export const Header = () => {
       <nav className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link to="/" className={`relative px-4 py-2 text-sm font-medium transition-all ${
+          <Link to="/" className={`relative px-4 py-2 text-sm font-medium transform transition-all duration-300 hover:scale-110 hover:shadow-lg ${
                 isActive('/')
                   ? 'text-primary'
                   : 'text-foreground hover:text-primary'
@@ -37,7 +37,7 @@ export const Header = () => {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`relative px-4 py-2 text-sm font-medium transition-all ${
+                className={`relative px-4 py-2 text-sm font-medium transform transition-all duration-300 hover:scale-110 hover:shadow-lg ${
                 isActive(item.path)
                   ? 'text-primary'
                   : 'text-foreground hover:text-primary'
@@ -91,7 +91,7 @@ export const Header = () => {
                 key={item.path}
                 to={item.path}
                 onClick={() => setIsMenuOpen(false)}
-                className={`relative px-4 py-2 text-sm font-medium transition-all ${
+                className={`relative px-4 py-2 text-sm font-medium transition-all duration-300 hover:scale-105 hover:shadow-md ${
                 isActive(item.path)
                   ? 'text-primary'
                   : 'text-foreground hover:text-primary'

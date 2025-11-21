@@ -21,7 +21,7 @@ const CursoDetalhe = () => {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen mb-10">
       {/* Hero com imagem de fundo */}
       <section className="relative h-96 overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
         <img
@@ -52,7 +52,7 @@ const CursoDetalhe = () => {
       </section>
 
       {/* Conteúdo principal */}
-      <div className="container mx-auto px-6 -mt-20 relative z-10">
+      <div className="container mx-auto px-6 mt-4 relative z-10">
         <div className="grid lg:grid-cols-3 gap-10">
           {/* Informações do curso */}
           <div className="lg:col-span-2 space-y-8">

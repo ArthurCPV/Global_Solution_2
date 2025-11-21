@@ -6,8 +6,6 @@
    All colors MUST be HSL.
 */
 
-/* CSS variables in :root so they are available everywhere */
-
 @layer components {
   .bg-grid-white\/5 {
     background-image: 
@@ -17,6 +15,7 @@
   }
 }
 
+/* LIGHT MODE --------------------------------------------------- */
 :root {
   --background: 210 40% 98%;
   --foreground: 220 20% 15%;
@@ -44,7 +43,6 @@
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 0 0% 100%;
 
-  /* border is stored as H S L numbers, used like: hsl(var(--border)) */
   --border: 220 15% 88%;
   --input: 220 15% 88%;
   --ring: 210 90% 48%;
@@ -70,26 +68,26 @@
   --sidebar-ring: 217.2 91.2% 59.8%;
 }
 
-/* dark mode variables */
+/* DARK MODE --------------------------------------------------- */
 .dark {
   --background: 220 25% 8%;
-  --foreground: 210 40% 98%;
+  --foreground: 210 20% 92%;          /* CORRIGIDO (não branco puro) */
 
   --card: 220 20% 12%;
-  --card-foreground: 210 40% 98%;
+  --card-foreground: 210 20% 92%;
 
   --popover: 220 20% 12%;
-  --popover-foreground: 210 40% 98%;
+  --popover-foreground: 210 20% 92%;
 
   --primary: 210 90% 55%;
   --primary-foreground: 0 0% 100%;
   --primary-glow: 210 90% 65%;
 
   --secondary: 220 20% 18%;
-  --secondary-foreground: 210 40% 98%;
+  --secondary-foreground: 210 30% 88%;
 
   --muted: 220 20% 18%;
-  --muted-foreground: 220 10% 60%;
+  --muted-foreground: 220 10% 70%;   /* CORRIGIDO */
 
   --accent: 25 95% 58%;
   --accent-foreground: 0 0% 100%;
@@ -98,8 +96,8 @@
   --destructive: 0 62.8% 50%;
   --destructive-foreground: 0 0% 100%;
 
-  --border: 220 20% 18%;
-  --input: 220 20% 18%;
+  --border: 220 20% 22%;
+  --input: 220 15% 22%;              /* LIGEIRAMENTE MAIS CLARO */
   --ring: 210 90% 55%;
 
   --gradient-primary: linear-gradient(135deg, hsl(210 90% 55%), hsl(210 90% 65%));
@@ -119,12 +117,11 @@
   --sidebar-ring: 217.2 91.2% 59.8%;
 }
 
-/* Global base rules using the CSS variables directly (safer than @apply for custom variables) */
+/* Global rules */
 html, body {
   height: 100%;
 }
 
-/* apply background and foreground color using HSL variables */
 body {
   background-color: hsl(var(--background));
   color: hsl(var(--foreground));
@@ -132,14 +129,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* default border color for elements that rely on --border */
 * {
-  /* DON'T set a border on everything — we only set the default border-color */
   --tw-border-opacity: 1;
   border-color: hsl(var(--border));
 }
 
-/* small animation helper */
+/* Animation */
 @keyframes fade-in {
   from { opacity: 0; transform: scale(0.95); }
   to { opacity: 1; transform: scale(1); }

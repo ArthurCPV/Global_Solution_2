@@ -6,7 +6,7 @@ import { HowItWorks } from "../components/HowItWorks";
 
 const Index = () => {
   return (
-    <main className="pt-24 space-y-24">
+    <main className="pt-[69px] space-y-24">
       <Hero />
       <Features />
       <HowItWorks />

@@ -2,15 +2,21 @@
 import { Link } from "react-router-dom";
 import { mockCourses } from "@/services/mockCourses";
 import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 
 const categorias = ["Todos", "Tecnologia", "Design", "Fotografia", "Marcenaria", "Eletrônica"];
 
 const Cursos = () => {
   const [categoriaSelecionada, setCategoriaSelecionada] = useState("Todos");
+  const [busca, setBusca] = useState("");
 
-  const cursosFiltrados = categoriaSelecionada === "Todos"
-    ? mockCourses
-    : mockCourses.filter(c => c.category === categoriaSelecionada);
+  const cursosFiltrados = mockCourses
+    .filter(c => categoriaSelecionada === "Todos" || c.category === categoriaSelecionada)
+    .filter(c => 
+      c.title.toLowerCase().includes(busca.toLowerCase()) ||
+      c.description.toLowerCase().includes(busca.toLowerCase())
+    );
 
   return (
     <main className="pt-24 pb-16 min-h-screen">
@@ -25,21 +31,31 @@ const Cursos = () => {
         </div>
       </section>
 
+      {/* Barra de Busca */}
+      <div className="container mx-auto px-6 -mt-8 mb-8">
+        <div className="max-w-2xl mx-auto">
+          <Input
+            type="search"
+            placeholder="Buscar cursos por nome, categoria ou descrição..."
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            className="h-14 text-lg"
+          />
+        </div>
+      </div>
+
       {/* Filtro de Categorias */}
-      <div className="container mx-auto px-6 -mt-8 mb-12">
+      <div className="container mx-auto px-6 mb-12">
         <div className="flex flex-wrap justify-center gap-3">
           {categorias.map((cat) => (
-            <button
+            <Badge
               key={cat}
+              variant={categoriaSelecionada === cat ? "default" : "outline"}
+              className="px-6 py-3 text-sm font-medium cursor-pointer hover:scale-105 transition-all"
               onClick={() => setCategoriaSelecionada(cat)}
-              className={`px-6 py-3 rounded-full font-medium transition-all ${
-                categoriaSelecionada === cat
-                  ? "bg-primary text-primary-foreground shadow-lg scale-105"
-                  : "bg-card border border-border hover:bg-accent hover:border-primary/50"
-              }`}
             >
               {cat}
-            </button>
+            </Badge>
           ))}
         </div>
       </div>
@@ -63,13 +79,16 @@ const Cursos = () => {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 
                 {/* Badge de nível */}
-                <span className={`absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-bold ${
-                  curso.level === "Iniciante" ? "bg-green-500/20 text-green-300 backdrop-blur-sm" :
-                  curso.level === "Intermediário" ? "bg-yellow-500/20 text-yellow-300 backdrop-blur-sm" :
-                  "bg-red-500/20 text-red-300 backdrop-blur-sm"
-                }`}>
+                <Badge 
+                  variant="secondary"
+                  className={`absolute top-4 right-4 backdrop-blur-sm ${
+                    curso.level === "Iniciante" ? "bg-green-500/20 text-green-300" :
+                    curso.level === "Intermediário" ? "bg-yellow-500/20 text-yellow-300" :
+                    "bg-red-500/20 text-red-300"
+                  }`}
+                >
                   {curso.level}
-                </span>
+                </Badge>
               </div>
 
               <div className="p-6 space-y-4">
@@ -81,9 +100,11 @@ const Cursos = () => {
                 <div className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-4 text-muted-foreground">
                     <span className="flex items-center gap-1">
-                      Clock {curso.duration}h
+                      ⏱️ {curso.duration}h
                     </span>
-                    <span className="text-primary font-medium">{curso.category}</span>
+                    <Badge variant="outline" className="text-primary border-primary/50">
+                      {curso.category}
+                    </Badge>
                   </div>
                   <span className="text-primary font-bold group-hover:translate-x-2 transition-transform">
                     Ver curso →

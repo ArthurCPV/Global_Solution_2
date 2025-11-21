@@ -19,16 +19,16 @@ export const Footer = () => {
           <div>
             <h4 className="text-sm font-semibold text-foreground mb-4">Links Rápidos</h4>
             <nav className="flex flex-col gap-2">
-              <Link to="/" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+              <Link to="/" className="text-sm text-muted-foreground hover:text-primary hover:scale-105 hover:bg-accent/10 rounded-md px-2 py-1 transition-all duration-300">
                 Início
               </Link>
-              <Link to="/cursos" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+              <Link to="/cursos" className="text-sm text-muted-foreground hover:text-primary hover:scale-105 hover:bg-accent/10 rounded-md px-2 py-1 transition-all duration-300">
                 Cursos
               </Link>
-              <Link to="/sobre" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+              <Link to="/sobre" className="text-sm text-muted-foreground hover:text-primary hover:scale-105 hover:bg-accent/10 rounded-md px-2 py-1 transition-all duration-300">
                 Sobre
               </Link>
-              <Link to="/faq" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+              <Link to="/faq" className="text-sm text-muted-foreground hover:text-primary hover:scale-105 hover:bg-accent/10 rounded-md px-2 py-1 transition-all duration-300">
                 FAQ
               </Link>
             </nav>
@@ -38,13 +38,13 @@ export const Footer = () => {
           <div>
             <h4 className="text-sm font-semibold text-foreground mb-4">Institucional</h4>
             <nav className="flex flex-col gap-2">
-              <Link to="/integrantes" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+              <Link to="/integrantes" className="text-sm text-muted-foreground hover:text-primary hover:scale-105 hover:bg-accent/10 rounded-md px-2 py-1 transition-all duration-300">
                 Integrantes
               </Link>
-              <a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+              <a href="#" className="text-sm text-muted-foreground hover:text-primary hover:scale-105 hover:bg-accent/10 rounded-md px-2 py-1 transition-all duration-300">
                 Política de Privacidade
               </a>
-              <a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+              <a href="#" className="text-sm text-muted-foreground hover:text-primary hover:scale-105 hover:bg-accent/10 rounded-md px-2 py-1 transition-all duration-300">
                 Termos de Uso
               </a>
             </nav>
@@ -56,7 +56,7 @@ export const Footer = () => {
             <div className="flex gap-4">
               <a
                 href="#"
-                className="w-10 h-10 flex items-center justify-center rounded-lg bg-accent hover:bg-accent-glow transition-colors"
+                className="w-10 h-10 flex items-center justify-center rounded-lg bg-accent hover:bg-accent-glow hover:scale-110 hover:shadow-lg transition-all duration-300"
                 aria-label="LinkedIn"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -65,7 +65,7 @@ export const Footer = () => {
               </a>
               <a
                 href="#"
-                className="w-10 h-10 flex items-center justify-center rounded-lg bg-accent hover:bg-accent-glow transition-colors"
+                className="w-10 h-10 flex items-center justify-center rounded-lg bg-accent hover:bg-accent-glow hover:scale-110 hover:shadow-lg transition-all duration-300"
                 aria-label="GitHub"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">

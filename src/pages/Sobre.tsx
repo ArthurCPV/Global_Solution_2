@@ -67,13 +67,16 @@ const Sobre = () => {
           <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">Descubra como a AVGTech pode impulsionar sua jornada profissional.</p>
           <Link
             to="/cursos"
-            className="inline-flex items-center gap-3 px-10 py-5 text-xl font-bold bg-primary text-white rounded-full shadow-2xl hover:shadow-primary/50 hover:scale-105 transition-all duration-300"
+            className="inline-flex items-center gap-3 px-10 py-5 text-xl font-bold 
+            bg-primary text-primary-foreground rounded-full shadow-2xl 
+            hover:shadow-primary/50 hover:scale-105 transition-all duration-300"
           >
             Explorar Cursos
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
           </Link>
+
         </section>
       </div>
     </main>
