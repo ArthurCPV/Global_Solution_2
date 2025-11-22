@@ -1,12 +1,41 @@
 // src/pages/CursoDetalhe.tsx
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { mockCourses } from "@/services/mockCourses";
+import { coursesApi } from "@/services/api";
+import type { Course } from "@/types";
 
 const CursoDetalhe = () => {
   const { id } = useParams<{ id: string }>();
-  const curso = mockCourses.find((c) => c.id === Number(id));
+  const [curso, setCurso] = useState<Course | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  if (!curso) {
+  useEffect(() => {
+    async function load() {
+      try {
+        const resp = await coursesApi.buscarPorId(Number(id));
+        if (resp.success) {
+          setCurso(resp.data);
+        } else {
+          setError("Curso não encontrado");
+        }
+      } catch (err) {
+        setError("Erro ao carregar o curso");
+      }
+      setLoading(false);
+    }
+    if (id) load();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <main className="container mx-auto px-6 text-center">
+        <div className="text-xl pt-[12%]">Carregando curso...</div>
+      </main>
+    );
+  }
+
+  if (error || !curso) {
     return (
       <main className="pt-32 container mx-auto px-6 text-center">
         <h1 className="text-4xl font-bold text-red-500 mb-6">Curso não encontrado</h1>
@@ -26,7 +55,7 @@ const CursoDetalhe = () => {
       <section className="relative h-96 overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
         <img
           src={curso.thumbnail}
-          alt={curso.title}
+          alt={curso.nomeCurso}
           className="absolute inset-0 w-full h-full object-cover opacity-40"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
@@ -43,10 +72,10 @@ const CursoDetalhe = () => {
           </Link>
 
           <h1 className="text-5xl md:text-7xl font-extrabold text-white leading-tight drop-shadow-2xl">
-            {curso.title}
+            {curso.nomeCurso}
           </h1>
           <p className="mt-4 text-xl md:text-2xl text-white/90 max-w-4xl drop-shadow-lg">
-            {curso.description}
+            {curso.descricao}
           </p>
         </div>
       </section>
@@ -72,7 +101,7 @@ const CursoDetalhe = () => {
                   </div>
                   <div>
                     <p className="text-muted-foreground text-sm">Duração total</p>
-                    <p className="text-2xl font-bold">{curso.duration} horas</p>
+                    <p className="text-2xl font-bold">{curso.duracao || "X"} horas</p>
                   </div>
                 </div>
 
@@ -85,7 +114,7 @@ const CursoDetalhe = () => {
                   </div>
                   <div>
                     <p className="text-muted-foreground text-sm">Nível</p>
-                    <p className="text-2xl font-bold">{curso.level}</p>
+                    <p className="text-2xl font-bold">{curso.nivel || "Iniciante"}</p>
                   </div>
                 </div>
 
@@ -98,7 +127,7 @@ const CursoDetalhe = () => {
                   </div>
                   <div>
                     <p className="text-muted-foreground text-sm">Instrutor</p>
-                    <p className="text-2xl font-bold">{curso.instructor}</p>
+                    <p className="text-2xl font-bold">{curso.instrutor}</p>
                   </div>
                 </div>
 
@@ -111,9 +140,41 @@ const CursoDetalhe = () => {
                   </div>
                   <div>
                     <p className="text-muted-foreground text-sm">Categoria</p>
-                    <p className="text-2xl font-bold">{curso.category}</p>
+                    <p className="text-2xl font-bold">{curso.categoria}</p>
                   </div>
                 </div>
+
+                {/* Data de criação */}
+                {curso.dataCriacao && (
+                  <div className="flex items-center gap-5">
+                    <div className="p-4 bg-orange-500/10 rounded-2xl">
+                      <svg className="w-8 h-8 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground text-sm">Criado em</p>
+                      <p className="text-2xl font-bold">{new Date(curso.dataCriacao).toLocaleDateString('pt-BR')}</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Vídeo */}
+                {curso.urlVideo && (
+                  <div className="flex items-center gap-5">
+                    <div className="p-4 bg-red-500/10 rounded-2xl">
+                      <svg className="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1a3 3 0 000-6H9m0 0V4a3 3 0 00-3 3v1m0 0h6m-6 0a3 3 0 003 3h1m0 0V4m9 8V9a3 3 0 00-3-3m0 0V4a3 3 0 013 3m0 0h1m-4 0h1m4 0V9a3 3 0 00-3-3m0 0V4" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground text-sm">Vídeo aula</p>
+                      <a href={curso.urlVideo} target="_blank" rel="noopener noreferrer" className="text-2xl font-bold text-red-500 hover:text-red-600 transition-colors">
+                        Ver vídeo
+                      </a>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -122,12 +183,12 @@ const CursoDetalhe = () => {
               <h3 className="text-2xl font-bold mb-6">Sobre o instrutor</h3>
               <div className="flex items-center gap-6">
                 <div className="w-28 h-28 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-4xl font-bold text-white shadow-2xl">
-                  {curso.instructor.split(" ").map(n => n[0]).join("")}
+                  {curso.instrutor?.split(" ").map((n: string) => n[0]).join("") || "PE"}
                 </div>
                 <div>
-                  <h4 className="text-2xl font-bold">{curso.instructor}</h4>
+                  <h4 className="text-2xl font-bold">{curso.instrutor || "Professor Especialista"}</h4>
                   <p className="text-muted-foreground mt-2 leading-relaxed">
-                    Especialista em {curso.category.toLowerCase()} com mais de 10 anos de experiência prática. Já formou milhares de alunos e atua em projetos reais.
+                    Especialista em {curso.categoria?.toLowerCase() || "tecnologia"} com mais de 10 anos de experiência prática. Já formou milhares de alunos e atua em projetos reais.
                   </p>
                 </div>
               </div>
@@ -139,25 +200,16 @@ const CursoDetalhe = () => {
             <div className="sticky top-24 bg-card border border-border/70 backdrop-blur-xl rounded-3xl p-8 shadow-2xl">
               <div className="text-center space-y-8">
                 <div>
-                  {curso.price === 0 ? (
-                    <div className="text-5xl font-extrabold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
-                      GRÁTIS
-                    </div>
-                  ) : (
-                    <>
-                      <div className="text-5xl font-extrabold text-primary">
-                        R$ {curso.price.toFixed(2).replace(".", ",")}
-                      </div>
-                      <p className="text-muted-foreground text-sm mt-2">ou em até 12x no cartão</p>
-                    </>
-                  )}
+                  <div className="text-5xl font-extrabold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
+                    GRÁTIS
+                  </div>
                 </div>
 
                 <button className="w-full py-5 bg-gradient-to-r from-primary via-purple-600 to-pink-600 text-white font-bold text-lg rounded-2xl shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3 group">
                   <svg className="w-7 h-7 group-hover:translate-x-1 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                   </svg>
-                  {curso.price === 0 ? "Começar Agora" : "Quero me Inscrever"}
+                  Começar Agora
                 </button>
 
                 <div className="text-sm text-muted-foreground space-y-2 pt-4 border-t border-border/50">

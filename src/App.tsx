@@ -4,10 +4,14 @@ import { ThemeProvider } from "@/context/ThemeContext";
 
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import FloatingActionButton from "@/components/FloatingActionButton";
 
 import Index from "@/pages/Index";
 import Cursos from "@/pages/Cursos";
 import CursoDetalhe from "@/pages/CursoDetalhe";
+import GerenciarCursos from "@/pages/GerenciarCursos";
+import GerenciarUsuarios from "@/pages/GerenciarUsuarios";
+import UsuarioDetalhe from "@/pages/UsuarioDetalhe";
 import Integrantes from "@/pages/Integrantes";
 import Sobre from "@/pages/Sobre";
 import FAQ from "@/pages/FAQ";
@@ -24,11 +28,15 @@ const App: React.FC = () => {
               <Route path="/" element={<Index />} />
               <Route path="/cursos" element={<Cursos />} />
               <Route path="/cursos/:id" element={<CursoDetalhe />} />
+              <Route path="/gerenciar-cursos" element={<GerenciarCursos />} />
+              <Route path="/gerenciar-usuarios" element={<GerenciarUsuarios />} />
               <Route path="/integrantes" element={<Integrantes />} />
+              <Route path="/usuarios/:id" element={<UsuarioDetalhe />} />
               <Route path="/sobre" element={<Sobre />} />
               <Route path="/faq" element={<FAQ />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            <FloatingActionButton />
           </main>
           <Footer />
         </div>

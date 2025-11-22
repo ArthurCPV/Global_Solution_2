@@ -28,7 +28,7 @@ export const Header = () => {
                   : 'text-foreground hover:text-primary'
               } after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-primary after:scale-x-0 after:origin-right after:transition-transform hover:after:scale-x-100 hover:after:origin-left`}
                             >
-            TechSkills
+            AVGTech
           </Link>
 
           {/* Desktop Navigation */}

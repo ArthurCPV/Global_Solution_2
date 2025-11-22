@@ -9,7 +9,7 @@ export const Footer = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
           {/* Sobre */}
           <div>
-            <h3 className="text-lg font-bold text-foreground mb-4">TechSkills</h3>
+            <h3 className="text-lg font-bold text-foreground mb-4">AVGTech</h3>
             <p className="text-sm text-muted-foreground">
               Plataforma digital de ensino de habilidades técnicas e manuais.
             </p>
@@ -78,7 +78,7 @@ export const Footer = () => {
 
         <div className="mt-12 pt-8 border-t border-border text-center">
           <p className="text-sm text-muted-foreground">
-            © {currentYear} TechSkills. Todos os direitos reservados.
+            © {currentYear} AVGTech Learning. Todos os direitos reservados.
           </p>
         </div>
       </div>

@@ -22,7 +22,7 @@ export const Navbar = () => {
     <header className="fixed inset-x-0 top-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border/50 shadow-md">
       <nav className="container mx-auto px-6 py-5 flex items-center justify-between">
         <Link className="text-3xl font-extrabold text-primary hover:text-primary/80 transition-colors" to="/">
-          TechSkills
+          AVGTech
         </Link>
 
         {/* Desktop Navigation */}

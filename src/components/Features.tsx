@@ -8,7 +8,7 @@ export const Features = () => {
   return (
     <section className="container mx-auto px-6 py-24">
       <h2 className="text-4xl md:text-5xl font-bold text-center mb-16 bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600">
-        Por que escolher o TechSkills?
+        Por que escolher o AVGTech?
       </h2>
 
       <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">

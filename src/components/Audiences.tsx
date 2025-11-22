@@ -1,7 +1,7 @@
 export const Audiences = () => {
   return (
     <section className="container mx-auto px-4 py-20">
-      <h2 className="text-3xl font-bold text-center mb-12">Para quem é o TechSkills?</h2>
+      <h2 className="text-3xl font-bold text-center mb-12">Para quem é o AVGTech?</h2>
 
       <div className="grid md:grid-cols-3 gap-8">
         {[

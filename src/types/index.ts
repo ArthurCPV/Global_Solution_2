@@ -15,23 +15,28 @@ export interface TeamMember {
 }
 
 export interface Course {
-  id: number;
-  title: string;
-  description: string;
-  category: string;
-  duration: number;
-  level: 'Iniciante' | 'Intermediário' | 'Avançado';
-  price: number;
-  instructor: string;
-  thumbnail: string;
+  idCurso: number;
+  nomeCurso: string;
+  descricao: string;
+  categoria?: string;
+  duracao?: number;
+  nivel?: string;
+  preco?: number;
+  instrutor?: string;
+  thumbnail?: string;
+  urlVideo?: string;
+  dataCriacao?: string;
 }
 
+
 export interface User {
-  id: number;
-  name: string;
+  idUsuario: number;
+  nome: string;
   email: string;
-  role: 'student' | 'instructor' | 'admin';
-  enrolledCourses: number[];
+  cpf: string;
+  numeroTelefone: string;
+  senha?: string;
+  dataCriacao?: string;
 }
 
 // Union Types
