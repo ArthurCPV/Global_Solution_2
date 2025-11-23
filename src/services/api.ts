@@ -3,7 +3,18 @@ import type { Course, User, ApiResponse } from "@/types";
 const API_BASE_URL = "https://avgtech-java-gs.onrender.com";
 
 /* -----------------------------------------------------
-   Função auxiliar principal
+   HASH DE SENHA (se quiser ativar no cadastro depois)
+------------------------------------------------------ */
+async function hashPassword(password: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(password);
+  const hashBuffer = await window.crypto.subtle.digest("SHA-256", data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/* -----------------------------------------------------
+   FUNÇÃO CENTRAL DE REQUISIÇÃO (CORRIGIDA)
 ------------------------------------------------------ */
 async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>> {
   try {
@@ -17,14 +28,22 @@ async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<Api
     });
 
     let data: any = null;
+
+    // Tentativa de ler JSON — MAS com fallback para texto
+    const rawText = await response.text();
     try {
-      data = await response.json();
+      data = rawText ? JSON.parse(rawText) : null;
     } catch {
-      data = null;
+      // Se não for JSON, retorna como texto mesmo
+      data = rawText;
     }
 
     if (!response.ok) {
-      throw new Error(data?.message || data?.error || `Erro ${response.status}`);
+      return {
+        success: false,
+        data: {} as T,
+        error: typeof data === "string" ? data : "Erro na requisição",
+      };
     }
 
     return { success: true, data };
@@ -38,7 +57,7 @@ async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<Api
 }
 
 /* -----------------------------------------------------
-   AUTENTICAÇÃO
+   AUTENTICAÇÃO (LOGIN REESCRITO)
 ------------------------------------------------------ */
 export const authApi = {
   cadastrar: (user: any) =>
@@ -47,11 +66,61 @@ export const authApi = {
       body: JSON.stringify(user),
     }),
 
-  login: (credentials: { email: string; senha: string }) =>
-    fetchApi("/autenticacao/login", {
-      method: "POST",
-      body: JSON.stringify(credentials),
-    }),
+  login: async (credentials: { email: string; senha: string }) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/autenticacao/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(credentials),
+      });
+
+      const status = response.status;
+      const raw = await response.text();
+
+      let data: any = null;
+      try {
+        data = raw ? JSON.parse(raw) : null;
+      } catch {
+        data = raw; // Mantém como string se não for JSON
+      }
+
+      if (!response.ok) {
+        return {
+          success: false,
+          data: {} as any,
+          error: data?.message || data?.error || `HTTP ${status}`,
+        };
+      }
+
+      // Se for string de sucesso, busca o user por email
+      if (typeof data === "string" && data.includes("Login realizado com sucesso")) {
+        const userResp = await usersApi.buscarPorEmail(credentials.email);
+        if (userResp.success && userResp.data) {
+          return { success: true, data: userResp.data };
+        } else {
+          return { success: false, data: {} as any, error: "Usuário não encontrado após login" };
+        }
+      }
+
+      // Lógica original para objetos
+      const user =
+        data?.usuario ??
+        data?.user ??
+        (data?.token ? data.usuario : null) ??
+        (data && typeof data === "object" ? data : null);
+
+      if (!user) {
+        return { success: false, data: {} as any, error: "Resposta inválida do servidor" };
+      }
+
+      return { success: true, data: user };
+    } catch (err: any) {
+      return { success: false, data: {} as any, error: err?.message || "Erro de rede" };
+    }
+  },
 };
 
 /* -----------------------------------------------------
@@ -67,24 +136,20 @@ export const usersApi = {
   buscarPorCpf: (cpf: string) => fetchApi<User>(`/usuario/cpf/${cpf}`),
 
   atualizar: (user: Partial<User>) => {
-    const filteredUser = Object.fromEntries(
-      Object.entries(user).filter(([_, v]) => v !== "" && v !== undefined && v !== null)
-    ) as Partial<User>;
-
+    const filtered = Object.fromEntries(
+      Object.entries(user).filter(([_, v]) => v !== "" && v !== null && v !== undefined)
+    );
     return fetchApi<User>("/usuario", {
       method: "PUT",
-      body: JSON.stringify(filteredUser),
+      body: JSON.stringify(filtered),
     });
   },
 
-  deletar: (id: number) =>
-    fetchApi(`/usuario/${id}`, { method: "DELETE" }),
+  deletar: (id: number) => fetchApi(`/usuario/${id}`, { method: "DELETE" }),
 };
 
 /* -----------------------------------------------------
-   CURSOS — TOTALMENTE REFEITO
-   Com compatibilização automática entre API real e front
-   Fallback para dados mock quando API falha
+   CURSOS — refeito com adaptação automática
 ------------------------------------------------------ */
 export const coursesApi = {
   listar: async () => {
@@ -94,16 +159,15 @@ export const coursesApi = {
 
       const data = await resp.json();
 
-      // Adaptar backend → frontend
       const adaptado: Course[] = data.map((curso: any) => ({
         idCurso: curso.idCurso,
-        nomeCurso: curso.nome || "Curso sem nome",
-        descricao: curso.descricao || "Sem descrição",
-        categoria: "Tecnologia", // Default category since API doesn't provide it
-        duracao: undefined, // Duration not available in API
-        nivel: "Iniciante", // Default level
-        preco: undefined, // Price not available in API
-        instrutor: "Professor Especialista", // Default instructor name
+        nomeCurso: curso.nome,
+        descricao: curso.descricao,
+        categoria: "Tecnologia",
+        duracao: undefined,
+        nivel: "Iniciante",
+        preco: undefined,
+        instrutor: "Professor Especialista",
         thumbnail: `https://via.placeholder.com/600x400/1e40af/ffffff?text=${encodeURIComponent(
           curso.nome || "Curso"
         )}`,
@@ -112,17 +176,10 @@ export const coursesApi = {
       }));
 
       return { success: true, data: adaptado };
-    } catch (error) {
-      // Fallback para dados mock quando a API falha
-      console.warn("API de cursos não disponível, usando dados mock:", error);
-      try {
-        // Import dinâmico para evitar dependências circulares
-        const { mockCourses } = await import("@/services/mockCourses");
-        return { success: true, data: mockCourses };
-      } catch (mockError) {
-        console.error("Erro ao carregar dados mock:", mockError);
-        return { success: false, data: [] };
-      }
+    } catch (err) {
+      console.warn("Erro na API. Usando mock...");
+      const { mockCourses } = await import("@/services/mockCourses");
+      return { success: true, data: mockCourses };
     }
   },
 
@@ -135,13 +192,13 @@ export const coursesApi = {
 
       const adaptado: Course = {
         idCurso: curso.idCurso,
-        nomeCurso: curso.nome || "Curso sem nome",
-        descricao: curso.descricao || "Sem descrição",
-        categoria: "Tecnologia", // Default category since API doesn't provide it
-        duracao: undefined, // Duration not available in API
-        nivel: "Iniciante", // Default level
-        preco: undefined, // Price not available in API
-        instrutor: "Professor Especialista", // Default instructor name
+        nomeCurso: curso.nome,
+        descricao: curso.descricao,
+        categoria: "Tecnologia",
+        nivel: "Iniciante",
+        duracao: undefined,
+        preco: undefined,
+        instrutor: "Professor Especialista",
         thumbnail: `https://via.placeholder.com/600x400/1e40af/ffffff?text=${encodeURIComponent(
           curso.nome || "Curso"
         )}`,
@@ -150,26 +207,16 @@ export const coursesApi = {
       };
 
       return { success: true, data: adaptado };
-    } catch (err) {
-      return {
-        success: false,
-        data: {} as Course,
-        error: "Erro ao buscar curso",
-      };
+    } catch {
+      return { success: false, data: {} as Course, error: "Erro ao buscar curso" };
     }
   },
 
   cadastrar: (curso: Omit<Course, "idCurso">) =>
-    fetchApi("/curso/cadastrar", {
-      method: "POST",
-      body: JSON.stringify(curso),
-    }),
+    fetchApi("/curso/cadastrar", { method: "POST", body: JSON.stringify(curso) }),
 
   atualizar: (curso: Partial<Course>) =>
-    fetchApi("/curso/atualizar", {
-      method: "PUT",
-      body: JSON.stringify(curso),
-    }),
+    fetchApi("/curso/atualizar", { method: "PUT", body: JSON.stringify(curso) }),
 
   deletar: (id: number) =>
     fetchApi(`/curso/deletar/${id}`, { method: "DELETE" }),
@@ -180,14 +227,10 @@ export const coursesApi = {
 ------------------------------------------------------ */
 export const matriculaApi = {
   matricular: (idUsuario: number, idCurso: number) =>
-    fetchApi(`/matricula/usuario/${idUsuario}/curso/${idCurso}`, {
-      method: "POST",
-    }),
+    fetchApi(`/matricula/usuario/${idUsuario}/curso/${idCurso}`, { method: "POST" }),
 
   remover: (idUsuario: number, idCurso: number) =>
-    fetchApi(`/matricula/usuario/${idUsuario}/curso/${idCurso}`, {
-      method: "DELETE",
-    }),
+    fetchApi(`/matricula/usuario/${idUsuario}/curso/${idCurso}`, { method: "DELETE" }),
 
   cursosDoUsuario: (idUsuario: number) =>
     fetchApi(`/matricula/usuario/${idUsuario}/cursos`),

@@ -188,7 +188,7 @@ const UsuarioDetalhe = () => {
           {cursosInscritos.length === 0 ? (
             <Card>
               <CardContent className="text-center py-20">
-                <h3 className="text-xl font-semibold mb-4">Nenhum curso inscrito</h3>
+                <h3 className="text-xl font-semibold mb-4 mt-8">Nenhum curso inscrito</h3>
                 <p className="text-muted-foreground mb-6">
                   {getCurrentUserId() === Number(id)
                     ? "Você ainda não se inscreveu em nenhum curso."
