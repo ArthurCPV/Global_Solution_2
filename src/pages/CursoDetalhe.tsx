@@ -1,7 +1,10 @@
 // src/pages/CursoDetalhe.tsx
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { coursesApi } from "@/services/api";
+import { coursesApi, matriculaApi } from "@/services/api";
+import { useAuth } from "@/context/AuthContext";
+import { Button } from "@/components/ui/button";
+import AuthModal from "@/components/AuthModal";
 import type { Course } from "@/types";
 
 const CursoDetalhe = () => {
@@ -9,6 +12,11 @@ const CursoDetalhe = () => {
   const [curso, setCurso] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isEnrolled, setIsEnrolled] = useState(false);
+  const [enrollmentLoading, setEnrollmentLoading] = useState(false);
+
+  const { currentUser, getCurrentUserId } = useAuth();
+  const [showAuthModal, setShowAuthModal] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -26,6 +34,63 @@ const CursoDetalhe = () => {
     }
     if (id) load();
   }, [id]);
+
+  useEffect(() => {
+    if (currentUser && curso) {
+      checkEnrollmentStatus();
+    } else {
+      setIsEnrolled(false);
+    }
+  }, [currentUser, curso]);
+
+  const checkEnrollmentStatus = async () => {
+    if (!currentUser || !curso) return;
+
+    try {
+      const userId = getCurrentUserId();
+      if (!userId) return;
+
+      const resp = await matriculaApi.cursosDoUsuario(userId);
+      if (resp.success && resp.data) {
+        // Check if user is enrolled in this specific course
+        const enrolledIds = Array.isArray(resp.data)
+          ? resp.data.map((matricula: any) => matricula.idCurso || matricula.curso?.idCurso)
+          : [];
+        setIsEnrolled(enrolledIds.includes(curso.idCurso));
+      }
+    } catch (error) {
+      console.error('Erro ao verificar status de matrícula:', error);
+    }
+  };
+
+  const handleEnrollment = async () => {
+    if (!currentUser) {
+      setShowAuthModal(true);
+      return;
+    }
+
+    if (!curso) return;
+
+    const userId = getCurrentUserId();
+    if (!userId) return;
+
+    setEnrollmentLoading(true);
+
+    try {
+      const response = await matriculaApi.matricular(userId, curso.idCurso);
+      if (response.success) {
+        setIsEnrolled(true);
+        alert('✅ Matriculado com sucesso!');
+      } else {
+        alert('❌ Erro ao se matricular no curso');
+      }
+    } catch (error) {
+      console.error('Erro na matrícula:', error);
+      alert('Erro na matrícula');
+    }
+
+    setEnrollmentLoading(false);
+  };
 
   if (loading) {
     return (
@@ -205,12 +270,36 @@ const CursoDetalhe = () => {
                   </div>
                 </div>
 
-                <button className="w-full py-5 bg-gradient-to-r from-primary via-purple-600 to-pink-600 text-white font-bold text-lg rounded-2xl shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3 group">
-                  <svg className="w-7 h-7 group-hover:translate-x-1 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                  </svg>
-                  Começar Agora
-                </button>
+                <Button
+                  onClick={isEnrolled ? () => alert('Primeira aula em breve!') : handleEnrollment}
+                  className="w-full py-5 bg-gradient-to-r from-primary via-purple-600 to-pink-600 text-white font-bold text-lg rounded-2xl shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3 group"
+                  disabled={enrollmentLoading}
+                >
+                  {!currentUser && (
+                    <>
+                      <svg className="w-7 h-7 group-hover:translate-x-1 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                      </svg>
+                      Faça login para começar
+                    </>
+                  )}
+                  {currentUser && isEnrolled && (
+                    <>
+                      <svg className="w-7 h-7 group-hover:translate-x-1 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1a3 3 0 000-6H9m0 0V4a3 3 0 00-3 3v1m0 0h6m-6 0a3 3 0 003 3h1m0 0V4" />
+                      </svg>
+                      Primeira Aula
+                    </>
+                  )}
+                  {currentUser && !isEnrolled && (
+                    <>
+                      <svg className="w-7 h-7 group-hover:translate-x-1 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                      </svg>
+                      {enrollmentLoading ? 'Matriculando...' : 'Matricular-se'}
+                    </>
+                  )}
+                </Button>
 
                 <div className="text-sm text-muted-foreground space-y-2 pt-4 border-t border-border/50">
                   <p className="flex items-center justify-center gap-2">
@@ -231,6 +320,14 @@ const CursoDetalhe = () => {
           </div>
         </div>
       </div>
+
+      <AuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        onLoginSuccess={(user) => {
+          setShowAuthModal(false);
+        }}
+      />
     </div>
   );
 };

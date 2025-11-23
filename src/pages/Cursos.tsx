@@ -1,6 +1,7 @@
 // src/pages/Cursos.tsx
 import { useEffect, useState } from "react";
-import { coursesApi } from "@/services/api";
+import { coursesApi, matriculaApi } from "@/services/api";
+import { useAuth } from "@/context/AuthContext";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import CourseCard from "@/components/CourseCard";
@@ -11,18 +12,55 @@ const categorias = ["Todos", "Tecnologia", "Design", "Fotografia", "Marcenaria",
 const Cursos = () => {
   const [cursos, setCursos] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
+  const [enrolledCourses, setEnrolledCourses] = useState<Set<number>>(new Set());
 
+  const { currentUser, getCurrentUserId } = useAuth();
   const [categoriaSelecionada, setCategoriaSelecionada] = useState("Todos");
   const [busca, setBusca] = useState("");
 
+  // Load courses and user's enrollments
   useEffect(() => {
-    async function load() {
-      const resp = await coursesApi.listar();
-      if (resp.success) setCursos(resp.data);
-      setLoading(false);
-    }
-    load();
+    loadCourses();
   }, []);
+
+  useEffect(() => {
+    if (currentUser) {
+      loadUserEnrollments();
+    } else {
+      setEnrolledCourses(new Set()); // Clear enrollments when user logs out
+    }
+  }, [currentUser]);
+
+  const loadCourses = async () => {
+    const resp = await coursesApi.listar();
+    if (resp.success) setCursos(resp.data);
+    setLoading(false);
+  };
+
+  const loadUserEnrollments = async () => {
+    const userId = getCurrentUserId();
+    if (!userId) return;
+
+    try {
+      const resp = await matriculaApi.cursosDoUsuario(userId);
+      if (resp.success && resp.data) {
+        // Extract course IDs that user is enrolled in
+        const enrolledIds = new Set(
+          Array.isArray(resp.data)
+            ? resp.data.map((matricula: any) => matricula.idCurso || matricula.curso?.idCurso)
+            : []
+        );
+        setEnrolledCourses(enrolledIds);
+      }
+    } catch (error) {
+      console.error('Erro ao carregar matrículas do usuário:', error);
+    }
+  };
+
+  const handleEnrollmentChange = () => {
+    // Reload user's enrollments after enrollment/unenrollment
+    loadUserEnrollments();
+  };
 
   const cursosFiltrados = cursos
     .filter(c => categoriaSelecionada === "Todos" || c.categoria === categoriaSelecionada)
@@ -84,7 +122,12 @@ const Cursos = () => {
         ) : (
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {cursosFiltrados.map((curso) => (
-              <CourseCard key={curso.idCurso} course={curso} />
+              <CourseCard
+                key={curso.idCurso}
+                course={curso}
+                isEnrolled={enrolledCourses.has(curso.idCurso)}
+                onEnrollmentChange={handleEnrollmentChange}
+              />
             ))}
           </div>
         )}

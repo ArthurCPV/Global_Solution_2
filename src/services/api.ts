@@ -1,4 +1,3 @@
-// src/services/api.ts
 import type { Course, User, ApiResponse } from "@/types";
 
 const API_BASE_URL = "https://avgtech-java-gs.onrender.com";

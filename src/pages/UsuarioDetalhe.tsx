@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { usersApi, matriculaApi, coursesApi } from "@/services/api";
+import { useAuth } from "@/context/AuthContext";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,18 +13,13 @@ const UsuarioDetalhe = () => {
   const [cursosInscritos, setCursosInscritos] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+
+  const { getCurrentUserId } = useAuth();
 
   useEffect(() => {
     if (id) {
       loadUsuario();
       loadCursosInscritos();
-    }
-
-    // Simulação: verificar se o usuário atual está logado
-    const loggedUserId = localStorage.getItem('currentUserId');
-    if (loggedUserId) {
-      setCurrentUserId(parseInt(loggedUserId));
     }
   }, [id]);
 
@@ -76,6 +72,7 @@ const UsuarioDetalhe = () => {
   };
 
   const handleDesmatricular = async (cursoId: number) => {
+    const currentUserId = getCurrentUserId();
     if (!currentUserId) {
       alert("Você precisa estar logado para se desmatricular!");
       return;
@@ -193,12 +190,12 @@ const UsuarioDetalhe = () => {
               <CardContent className="text-center py-20">
                 <h3 className="text-xl font-semibold mb-4">Nenhum curso inscrito</h3>
                 <p className="text-muted-foreground mb-6">
-                  {currentUserId === Number(id)
+                  {getCurrentUserId() === Number(id)
                     ? "Você ainda não se inscreveu em nenhum curso."
                     : "Este usuário ainda não se inscreveu em nenhum curso."
                   }
                 </p>
-                {currentUserId === Number(id) && (
+                {getCurrentUserId() === Number(id) && (
                   <Link to="/cursos">
                     <Button>Explorar Cursos Disponíveis</Button>
                   </Link>
@@ -224,7 +221,7 @@ const UsuarioDetalhe = () => {
                       )}
                     </div>
 
-                    {currentUserId === Number(id) && (
+                    {getCurrentUserId() === Number(id) && (
                       <Button
                         variant="outline"
                         size="sm"

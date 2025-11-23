@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '@/context/ThemeContext';
+import { useAuth } from '@/context/AuthContext';
+import AuthModal from '@/components/AuthModal';
+import { Button } from '@/components/ui/button';
 
 export const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const { currentUser, login, logout, checkIsLoggedIn } = useAuth();
   const location = useLocation();
 
   const navigation = [
@@ -47,6 +52,40 @@ export const Header = () => {
               </Link>
             ))}
             
+            {/* Auth Button */}
+            {currentUser ? (
+              <div className="flex items-center gap-4">
+                <Link
+                  to={`/usuarios/${currentUser.idUsuario}`}
+                  className="flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors"
+                >
+                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-sm font-semibold">
+                    {(currentUser.nome || 'U').charAt(0).toUpperCase()}
+                  </div>
+                  {currentUser.nome}
+                </Link>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    logout();
+                    window.location.reload(); // Force reload to clear state
+                  }}
+                  className="hover:bg-red-50 hover:text-red-600"
+                >
+                  Sair
+                </Button>
+              </div>
+            ) : (
+              <Button
+                onClick={() => setShowAuthModal(true)}
+                className="bg-primary hover:bg-primary/90"
+                size="sm"
+              >
+                Entrar
+              </Button>
+            )}
+
             {/* Theme Toggle */}
             <button
               onClick={toggleTheme}
@@ -109,6 +148,16 @@ export const Header = () => {
           </div>
         )}
       </nav>
+
+      {/* Auth Modal */}
+      <AuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        onLoginSuccess={(user: any) => {
+          login(user);
+          setShowAuthModal(false);
+        }}
+      />
     </header>
   );
 };

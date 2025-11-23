@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Button } from '@/components/ui/button';
 
 const Sobre = () => {
   return (
@@ -65,16 +66,16 @@ const Sobre = () => {
         <section className="text-center py-16 bg-primary/10 rounded-3xl">
           <h2 className="text-4xl font-bold mb-6">Junte-se a nós!</h2>
           <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">Descubra como a AVGTech pode impulsionar sua jornada profissional.</p>
-          <Link
-            to="/cursos"
-            className="inline-flex items-center gap-3 px-10 py-5 text-xl font-bold 
-            bg-primary text-primary-foreground rounded-full shadow-2xl 
-            hover:shadow-primary/50 hover:scale-105 transition-all duration-300"
-          >
-            Explorar Cursos
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-            </svg>
+          <Link to="/cursos">
+            <Button
+              size="lg"
+              className="px-10 py-5 text-xl font-bold bg-primary hover:bg-primary/90 rounded-full shadow-2xl hover:shadow-primary/50 hover:scale-105 transition-all duration-300 flex items-center gap-3"
+            >
+              Explorar Cursos
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </Button>
           </Link>
 
         </section>
