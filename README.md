@@ -203,7 +203,7 @@ tailwind/
 
 ### 🖥️ **Aplicação Frontend (React/TypeScript/Vite)**
 - **Repositório**: [GitHub - AVGTech Frontend](https://github.com/ArthurCPV/Global_Solution_2)
-- **Deploy Vercel**: `https://avgtech-gs.vercel.app` *(confirmar após deploy)*
+- **Deploy Vercel**: `https://global-solution-2-lovat.vercel.app/`
 
 ## 🎬 Demonstração
 
