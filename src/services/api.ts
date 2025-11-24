@@ -161,16 +161,9 @@ export const coursesApi = {
 
       const adaptado: Course[] = data.map((curso: any) => ({
         idCurso: curso.idCurso,
-        nomeCurso: curso.nome,
+        nome: curso.nome,
         descricao: curso.descricao,
-        categoria: "Tecnologia",
-        duracao: undefined,
-        nivel: "Iniciante",
-        preco: undefined,
-        instrutor: "Professor Especialista",
-        thumbnail: `https://via.placeholder.com/600x400/1e40af/ffffff?text=${encodeURIComponent(
-          curso.nome || "Curso"
-        )}`,
+        categoria: curso.categoria || "Tecnologia",
         urlVideo: curso.urlVideo,
         dataCriacao: curso.dataCriacao,
       }));
@@ -192,16 +185,9 @@ export const coursesApi = {
 
       const adaptado: Course = {
         idCurso: curso.idCurso,
-        nomeCurso: curso.nome,
+        nome: curso.nome,
         descricao: curso.descricao,
-        categoria: "Tecnologia",
-        nivel: "Iniciante",
-        duracao: undefined,
-        preco: undefined,
-        instrutor: "Professor Especialista",
-        thumbnail: `https://via.placeholder.com/600x400/1e40af/ffffff?text=${encodeURIComponent(
-          curso.nome || "Curso"
-        )}`,
+        categoria: curso.categoria || "Tecnologia",
         urlVideo: curso.urlVideo,
         dataCriacao: curso.dataCriacao,
       };
@@ -212,11 +198,37 @@ export const coursesApi = {
     }
   },
 
-  cadastrar: (curso: Omit<Course, "idCurso">) =>
-    fetchApi("/curso/cadastrar", { method: "POST", body: JSON.stringify(curso) }),
+  cadastrar: (curso: {
+    nome: string;
+    descricao: string;
+    urlVideo: string;
+  }) =>
+    fetchApi("/curso/cadastrar", {
+      method: "POST",
+      body: JSON.stringify({
+        nome: curso.nome,
+        descricao: curso.descricao,
+        urlVideo: curso.urlVideo
+      }),
+    }),
 
-  atualizar: (curso: Partial<Course>) =>
-    fetchApi("/curso/atualizar", { method: "PUT", body: JSON.stringify(curso) }),
+  atualizar: (curso: {
+    idCurso: number;
+    nome: string;
+    descricao: string;
+    urlVideo: string;
+    dataCriacao: string | undefined;
+  }) =>
+    fetchApi("/curso/atualizar", {
+      method: "PUT",
+      body: JSON.stringify({
+        idCurso: curso.idCurso,
+        nome: curso.nome,
+        descricao: curso.descricao,
+        urlVideo: curso.urlVideo,
+        dataCriacao: curso.dataCriacao
+      }),
+    }),
 
   deletar: (id: number) =>
     fetchApi(`/curso/deletar/${id}`, { method: "DELETE" }),

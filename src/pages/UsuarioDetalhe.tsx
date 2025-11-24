@@ -207,7 +207,7 @@ const UsuarioDetalhe = () => {
               {cursosInscritos.map((curso) => (
                 <Card key={curso.idCurso} className="group hover:shadow-lg transition-all duration-300">
                   <CardContent className="p-6">
-                    <h3 className="text-xl font-bold mb-2">{curso.nomeCurso}</h3>
+                    <h3 className="text-xl font-bold mb-2">{curso.nome}</h3>
                     <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
                       {curso.descricao}
                     </p>

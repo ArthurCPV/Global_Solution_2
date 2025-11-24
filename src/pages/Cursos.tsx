@@ -65,7 +65,7 @@ const Cursos = () => {
   const cursosFiltrados = cursos
     .filter(c => categoriaSelecionada === "Todos" || c.categoria === categoriaSelecionada)
     .filter(c =>
-      c.nomeCurso.toLowerCase().includes(busca.toLowerCase()) ||
+      c.nome.toLowerCase().includes(busca.toLowerCase()) ||
       c.descricao.toLowerCase().includes(busca.toLowerCase())
     );
 

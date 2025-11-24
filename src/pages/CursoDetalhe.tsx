@@ -119,8 +119,8 @@ const CursoDetalhe = () => {
       {/* Hero com imagem de fundo */}
       <section className="relative h-96 overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
         <img
-          src={curso.thumbnail}
-          alt={curso.nomeCurso}
+          src=""
+          alt={curso.nome}
           className="absolute inset-0 w-full h-full object-cover opacity-40"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
@@ -137,7 +137,7 @@ const CursoDetalhe = () => {
           </Link>
 
           <h1 className="text-5xl md:text-7xl font-extrabold text-white leading-tight drop-shadow-2xl">
-            {curso.nomeCurso}
+            {curso.nome}
           </h1>
           <p className="mt-4 text-xl md:text-2xl text-white/90 max-w-4xl drop-shadow-lg">
             {curso.descricao}
@@ -166,7 +166,7 @@ const CursoDetalhe = () => {
                   </div>
                   <div>
                     <p className="text-muted-foreground text-sm">Duração total</p>
-                    <p className="text-2xl font-bold">{curso.duracao || "X"} horas</p>
+                    <p className="text-2xl font-bold">X horas</p>
                   </div>
                 </div>
 
@@ -179,7 +179,7 @@ const CursoDetalhe = () => {
                   </div>
                   <div>
                     <p className="text-muted-foreground text-sm">Nível</p>
-                    <p className="text-2xl font-bold">{curso.nivel || "Iniciante"}</p>
+                    <p className="text-2xl font-bold">Iniciante</p>
                   </div>
                 </div>
 
@@ -192,7 +192,7 @@ const CursoDetalhe = () => {
                   </div>
                   <div>
                     <p className="text-muted-foreground text-sm">Instrutor</p>
-                    <p className="text-2xl font-bold">{curso.instrutor}</p>
+                    <p className="text-2xl font-bold">Professor Especialista</p>
                   </div>
                 </div>
 
@@ -205,7 +205,7 @@ const CursoDetalhe = () => {
                   </div>
                   <div>
                     <p className="text-muted-foreground text-sm">Categoria</p>
-                    <p className="text-2xl font-bold">{curso.categoria}</p>
+                    <p className="text-2xl font-bold">Tecnologia</p>
                   </div>
                 </div>
 
@@ -248,12 +248,12 @@ const CursoDetalhe = () => {
               <h3 className="text-2xl font-bold mb-6">Sobre o instrutor</h3>
               <div className="flex items-center gap-6">
                 <div className="w-28 h-28 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-4xl font-bold text-white shadow-2xl">
-                  {curso.instrutor?.split(" ").map((n: string) => n[0]).join("") || "PE"}
+                  PE
                 </div>
                 <div>
-                  <h4 className="text-2xl font-bold">{curso.instrutor || "Professor Especialista"}</h4>
+                  <h4 className="text-2xl font-bold">Professor Especialista</h4>
                   <p className="text-muted-foreground mt-2 leading-relaxed">
-                    Especialista em {curso.categoria?.toLowerCase() || "tecnologia"} com mais de 10 anos de experiência prática. Já formou milhares de alunos e atua em projetos reais.
+                    Especialista em tecnologia com mais de 10 anos de experiência prática. Já formou milhares de alunos e atua em projetos reais.
                   </p>
                 </div>
               </div>

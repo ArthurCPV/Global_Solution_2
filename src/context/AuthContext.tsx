@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { User } from '@/types';
+import { usersApi } from '@/services/api'; // Added for refresh
 
 interface AuthContextType {
   currentUser: User | null;
@@ -7,6 +8,7 @@ interface AuthContextType {
   logout: () => void;
   checkIsLoggedIn: () => boolean;
   getCurrentUserId: () => number | null;
+  refreshUser: () => void; // Added
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -27,7 +29,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
 
   useEffect(() => {
-    // Load user from localStorage on app start
     const savedUser = localStorage.getItem('currentUser');
     if (savedUser) {
       try {
@@ -61,12 +62,28 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     return currentUser?.idUsuario || null;
   };
 
+  const refreshUser = async () => {
+    const userId = getCurrentUserId();
+    if (!userId) return;
+
+    try {
+      const resp = await usersApi.buscarPorId(userId);
+      if (resp.success && resp.data) {
+        setCurrentUser(resp.data);
+        localStorage.setItem('currentUser', JSON.stringify(resp.data));
+      }
+    } catch (error) {
+      console.error('Error refreshing user:', error);
+    }
+  };
+
   const value: AuthContextType = {
     currentUser,
     login,
     logout,
     checkIsLoggedIn,
     getCurrentUserId,
+    refreshUser,
   };
 
   return (

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
@@ -9,8 +9,18 @@ export const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const { theme, toggleTheme } = useTheme();
-  const { currentUser, login, logout, checkIsLoggedIn } = useAuth();
+  const { currentUser, login, logout, checkIsLoggedIn, refreshUser } = useAuth(); // Added refreshUser
   const location = useLocation();
+
+  // Listen for user updates (e.g., from editing profile)
+  useEffect(() => {
+    const handleUserUpdate = () => {
+      refreshUser(); // Refresh user data on broadcast
+    };
+
+    window.addEventListener('userUpdated', handleUserUpdate);
+    return () => window.removeEventListener('userUpdated', handleUserUpdate);
+  }, [refreshUser]);
 
   const navigation = [
     { name: 'Início', path: '/' },

@@ -16,16 +16,11 @@ export interface TeamMember {
 
 export interface Course {
   idCurso: number;
-  nomeCurso: string;
+  nome: string;
   descricao: string;
-  categoria?: string;
-  duracao?: number;
-  nivel?: string;
-  preco?: number;
-  instrutor?: string;
-  thumbnail?: string;
-  urlVideo?: string;
-  dataCriacao?: string;
+  categoria: string;
+  urlVideo: string;
+  dataCriacao: string;
 }
 
 
