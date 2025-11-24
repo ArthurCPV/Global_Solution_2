@@ -207,4 +207,4 @@ tailwind/
 
 ## 🎬 Demonstração
 
-[Clique aqui](https://youtu.be/SEU_VIDEO_AQUI) para ver uma demonstração completa da plataforma AVGTech.
+[Clique aqui](https://youtu.be/qOn6DGY6qAg) para ver uma demonstração completa da plataforma AVGTech.
